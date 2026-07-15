@@ -159,6 +159,13 @@
     </div>
     <div class="section-title">Select workout day</div>
     <div class="day-list" id="day-list"></div>
+   <div style="margin-top:24px;border-top:0.5px solid var(--border);padding-top:20px;">
+  <div class="section-title">Data</div>
+  <div style="display:flex;gap:8px;">
+    <button class="day-btn" onclick="exportData()" style="flex:1;padding:12px;justify-content:center;font-weight:600;">📤 Export</button>
+    <button class="day-btn" onclick="showImport()" style="flex:1;padding:12px;justify-content:center;font-weight:600;">📥 Import</button>
+  </div>
+</div>
   </div>
 
   <!-- SESSION -->
@@ -552,6 +559,45 @@ function goSummary(){
   showScreen("summary");
 }
 
+function exportData(){
+  const data = {};
+  for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    if(key.startsWith("lgt_")) data[key]=localStorage.getItem(key);
+  }
+  const str=JSON.stringify(data);
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(str).then(()=>alert("✓ Data copied to clipboard — paste it on your new phone."));
+  } else {
+    prompt("Copy this:",str);
+  }
+}
+
+function showImport(){
+  const m=document.getElementById("import-modal");
+  m.style.display="flex";
+}
+
+function hideImport(){
+  document.getElementById("import-modal").style.display="none";
+  document.getElementById("import-text").value="";
+}
+
+function importData(){
+  const text=document.getElementById("import-text").value.trim();
+  if(!text){alert("Nothing to import");return;}
+  try{
+    const data=JSON.parse(text);
+    let count=0;
+    for(const [key,val] of Object.entries(data)){
+      if(key.startsWith("lgt_")){localStorage.setItem(key,val);count++;}
+    }
+    hideImport();
+    alert(`✓ Imported ${count} exercise records successfully!`);
+  } catch(e){
+    alert("Invalid data — make sure you copied the full export.");
+  }
+}
 function newSession(){
   state={day:null,sleep:state.sleep,sets:{},openEx:null,draft:{w:20,r:0,rpe:null},hist:{}};
   document.getElementById("sleep-input").value="";
@@ -560,5 +606,16 @@ function newSession(){
   showScreen("home");
 }
 </script>
+<div id="import-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:200;align-items:center;justify-content:center;padding:24px;">
+  <div style="background:var(--s1);border-radius:var(--r2);padding:20px;width:100%;max-width:380px;">
+    <div style="font-size:16px;font-weight:700;margin-bottom:6px;">Import data</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">Paste your exported data below</div>
+    <textarea id="import-text" style="width:100%;height:120px;background:var(--s2);color:var(--text);border:0.5px solid var(--border2);border-radius:var(--r);padding:10px;font-size:12px;font-family:monospace;resize:none;" placeholder="Paste data here..."></textarea>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button onclick="hideImport()" style="flex:1;padding:12px;background:var(--s2);border-radius:var(--r);font-weight:600;">Cancel</button>
+      <button onclick="importData()" style="flex:1;padding:12px;background:var(--text);color:#000;border-radius:var(--r);font-weight:700;">Import</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
