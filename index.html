@@ -283,7 +283,9 @@ function hintToday(rpe,r,rr){
   if(rpe===8) return r<rr[1]
     ? {text:`Add ${Math.min(2,rr[1]-r)} more reps today before going heavier`, cls:"hint-blue-box", col:"var(--blue)"}
     : {text:"+2.5kg today — you hit the ceiling last time", cls:"hint-green-box", col:"var(--green)"};
-  if(rpe===9) return {text:"Same weight and reps as last session", cls:"hint-amber-box", col:"var(--amber)"};
+  if(rpe===9) return r>=rr[1]
+  ? {text:"Top of range hit — +2.5kg today", cls:"hint-green-box", col:"var(--green)"}
+  : {text:`Same weight — aim for ${r+1} reps`, cls:"hint-amber-box", col:"var(--amber)"};
   return {text:"Drop 5–10% from last session", cls:"hint-red-box", col:"var(--red)"};
 }
 function hintNext(rpe,r,rr){
@@ -293,7 +295,9 @@ function hintNext(rpe,r,rr){
   if(rpe===8) return r<rr[1]
     ? {text:`Add ${Math.min(2,rr[1]-r)} reps next session`, col:"var(--blue)"}
     : {text:"+2.5kg next session", col:"var(--green)"};
-  if(rpe===9) return {text:"Same weight and reps next session", col:"var(--amber)"};
+  if(rpe===9) return r>=rr[1]
+  ? {text:"Top of range hit — +2.5kg next session", col:"var(--green)"}
+  : {text:`Same weight — aim for ${r+1} reps next session`, col:"var(--amber)"};
   return {text:"Deload next session — drop 5–10%", col:"var(--red)"};
 }
 function rpeCol(rpe){ return rpe<=7?"var(--green)":rpe===8?"var(--blue)":rpe===9?"var(--amber)":"var(--red)"; }
