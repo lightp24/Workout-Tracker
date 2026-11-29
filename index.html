@@ -255,7 +255,7 @@ const EX = {
     {name:"Low-to-High Cable Fly",       type:"Pump", rr:[12,15], ts:4},
     {name:"Straight Arm Pulldown",       type:"Pump", rr:[12,15], ts:3},
     {name:"Cable Lateral Raise",         type:"Pump", rr:[15,20], ts:3},
-    {name:"Rear Delt Cable",             type:"Pump", rr:[15,20], ts:3},
+    {name:"Rear Delt Cable",             type:"Pump", rr:[15,20], ts:4},
     {name:"Rope Curl",                   type:"Pump", rr:[12,15], ts:3},
     {name:"Incline DB Curl",             type:"Pump", rr:[10,12], ts:3},
     {name:"Ab Wheel",                    type:"Pump", rr:[10,15], ts:3},
@@ -609,6 +609,46 @@ function newSession(){
   document.getElementById("sleep-warn").style.display="none";
   showScreen("home");
 }
+ // ===== Hint rules v3 (overrides the old hintToday / hintNext) =====
+const HOLD_ONLY = ["Wide Grip Lat Pulldown", "Straight Arm Pulldown", "Cable Lateral Raise"];
+const BODYWEIGHT = ["Ab Wheel"];
+
+function buildHint(rpe, r, rr, when) {
+  if (!rpe) return null;
+  const ex = (EX[state.day] || []).find(e => e.rr === rr);
+  const name = ex ? ex.name : "";
+  const w = when === "today" ? "today" : "next session";
+  const G = "hint-green-box", B = "hint-blue-box", A = "hint-amber-box", R = "hint-red-box";
+  const gc = "var(--green)", bc = "var(--blue)", ac = "var(--amber)", rc = "var(--red)";
+
+  if (rpe >= 10) return { text: "Drop 5–10% from last session", cls: R, col: rc };
+
+  if (HOLD_ONLY.includes(name))
+    return { text: "Maintenance lift — keep the same weight and reps", cls: A, col: ac };
+
+  if (BODYWEIGHT.includes(name))
+    return r >= rr[1]
+      ? { text: "Top of range — slow the tempo or add a pause, not weight", cls: B, col: bc }
+      : { text: `Aim for ${r + 1} reps`, cls: B, col: bc };
+
+  if (state.day === "Pump" && rpe === 9)
+    return { text: "Pump day target is RPE 8 — hold the same weight and reps", cls: A, col: ac };
+
+  if (rpe <= 7) return { text: `+2.5kg ${w}`, cls: G, col: gc };
+
+  if (rpe === 8)
+    return r < rr[1]
+      ? { text: `Add ${Math.min(2, rr[1] - r)} more reps ${w}`, cls: B, col: bc }
+      : { text: `+2.5kg ${w}`, cls: G, col: gc };
+
+  // rpe 9
+  return r >= rr[1]
+    ? { text: `Top of range hit — +2.5kg ${w}`, cls: G, col: gc }
+    : { text: `Same weight — aim for ${r + 1} reps ${w}`, cls: A, col: ac };
+}
+
+function hintToday(rpe, r, rr) { return buildHint(rpe, r, rr, "today"); }
+function hintNext(rpe, r, rr)  { return buildHint(rpe, r, rr, "next"); }
 </script>
 <div id="import-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:200;align-items:center;justify-content:center;padding:24px;">
   <div style="background:var(--s1);border-radius:var(--r2);padding:20px;width:100%;max-width:380px;">
